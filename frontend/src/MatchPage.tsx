@@ -63,7 +63,7 @@ export function MatchPage() {
       <LinkStatus {...{ link, viewers, caughtUp, clearCaughtUp, dropConnection }} />
       {link === 'offline' && <p className="offline-note">Showing the last score you received. Missed balls will fill in when you are back.</p>}
       <div className="hero">
-        <Field balls={balls} />
+        <Field balls={balls} batting={match.score.batting} bowling={match.score.bowling} />
         {match.status === 'upcoming' ? (
           <section className="scoreboard glass"><h1>{match.title}</h1><p>No ball has been bowled yet. An admin starts this match.</p></section>
         ) : (

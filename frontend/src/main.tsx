@@ -7,18 +7,21 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { AuthDialog } from './components/AuthDialog';
+import { Backdrop } from './components/Backdrop';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
-import { followPointer } from './lib/sheen';
+import { startMotion } from './lib/motion';
 import { SessionProvider } from './lib/session';
 import { MatchList } from './MatchList';
 import { MatchPage } from './MatchPage';
+
+startMotion();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <SessionProvider>
       <BrowserRouter>
-        <div className="floodlights" aria-hidden="true" />
+        <Backdrop />
         <Header />
         <ErrorBoundary>
         <Routes>
@@ -33,5 +36,4 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-followPointer();
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
