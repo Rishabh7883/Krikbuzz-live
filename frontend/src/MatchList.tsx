@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { api, messageOf } from './lib/api';
+import { teamColour } from './lib/teams';
 import type { Match } from './lib/types';
 
 function line(m: Match) {
@@ -36,7 +37,7 @@ export function MatchList() {
       )}
       {error && !matches && <p role="alert" className="notice glass">{error} Trying again every few seconds.</p>}
       {matches?.map((m) => (
-        <Link key={m.id} to={`/match/${m.id}`} className="match-card glass">
+        <Link key={m.id} to={`/match/${m.id}`} className="match-card glass" style={{ '--tint': teamColour(m.score.batting) } as CSSProperties}>
           <div>
             <p className={`state ${m.status}`}>{{ live: 'Live', upcoming: 'Upcoming', finished: 'Finished' }[m.status]}</p>
             <h2>{m.home.name} v {m.away.name}</h2>

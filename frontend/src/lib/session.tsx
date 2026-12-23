@@ -5,7 +5,7 @@ import type { User } from './types';
 interface Session { token: string; user: User }
 interface SessionContext {
   user: User | null;
-  /** Calls the API as this fan. An expired token logs them out and opens the login dialog. */
+  /** Calls the API as this fan. An expired token logs them out. */
   authed: <T>(path: string, body?: unknown) => Promise<T>;
   enter: (path: 'login' | 'signup', body: object) => Promise<void>;
   logout: () => void;
@@ -42,7 +42,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
         store(null);
-        setDialogOpen(true);
+        // Only for something the fan just did, never for a background refresh.
+        if (body !== undefined) setDialogOpen(true);
       }
       throw e;
     }

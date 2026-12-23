@@ -11,6 +11,7 @@ import { OverStrip } from './components/OverStrip';
 import { Predict } from './components/Predict';
 import { Scoreboard } from './components/Scoreboard';
 import { Scorecard } from './components/Scorecard';
+import { teamColour } from './lib/teams';
 import { useMatch } from './lib/useMatch';
 
 const TABS = [
@@ -32,6 +33,12 @@ export function MatchPage() {
     document.title = title ? `${title} | Krikbuzz Live` : 'Krikbuzz Live';
     return () => { document.title = 'Krikbuzz Live'; };
   }, [title]);
+
+  const batting = state?.match.score.batting;
+  useEffect(() => {
+    if (batting) document.documentElement.style.setProperty('--team', teamColour(batting));
+    return () => { document.documentElement.style.removeProperty('--team'); };
+  }, [batting]);
 
   if (notFound) {
     return <main className="list"><div className="notice glass"><h1>There is no match here.</h1><Link to="/" className="button primary">See all matches</Link></div></main>;

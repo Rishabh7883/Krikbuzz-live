@@ -51,7 +51,7 @@ export const Field = memo(function Field({ balls }: { balls: Ball[] }) {
         </pattern>
         <clipPath id="oval"><ellipse cx={CX} cy={CY} rx={RX} ry={RY} /></clipPath>
       </defs>
-      <ellipse cx={CX} cy={CY + 10} rx={RX + 34} ry={RY + 26} fill="#0a2419" />
+      <ellipse cx={CX} cy={CY + 10} rx={RX + 34} ry={RY + 26} fill="#14123a" />
       <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="url(#turf)" />
       <rect width="1200" height="600" fill="url(#mown)" clipPath="url(#oval)" />
       <ellipse cx={CX} cy={CY} rx={RX} ry={RY} className={`rope ${kind === 'four' || kind === 'six' ? 'struck' : ''}`} key={`rope${last?.seq}`} />
