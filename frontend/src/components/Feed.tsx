@@ -1,0 +1,42 @@
+import { useState } from 'react';
+import type { Ball } from '../lib/types';
+import { BallMark } from './OverStrip';
+
+const legal = (b: Ball) => b.extra !== 'wide' && b.extra !== 'no_ball';
+
+export function Feed({ balls }: { balls: Ball[] }) {
+  const [filter, setFilter] = useState<'all' | 'big'>('all');
+  const newestFirst = balls.toReversed().filter((b) => filter === 'all' || b.wicket || b.runsBat >= 4);
+  return (
+    <section className="panel glass feed" aria-labelledby="feed-title">
+      <div className="panel-head">
+        <h2 id="feed-title">Ball by ball</h2>
+        <div className="switch" role="group" aria-label="Filter the feed">
+          <button aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
+          <button aria-pressed={filter === 'big'} onClick={() => setFilter('big')}>Boundaries and wickets</button>
+        </div>
+      </div>
+      {newestFirst.length === 0 && (
+        <p className="empty">{balls.length ? 'No boundaries or wickets in the recent overs.' : 'The first ball will appear here.'}</p>
+      )}
+      <ol className="scroll" tabIndex={0} aria-label="Deliveries, newest first">
+        {newestFirst.map((b) => (
+          <li key={b.seq}>
+            {filter === 'all' && (b.score.inningsComplete || (b.ball === 6 && legal(b))) && (
+              <p className="over-end">
+                <span>{b.score.inningsComplete ? 'End of innings' : `End of over ${b.over}`}</span>
+                <span>{b.score.overRuns.at(-1)} runs</span>
+                <span>{b.score.batting} {b.score.runs}/{b.score.wickets}</span>
+              </p>
+            )}
+            <div className={`delivery ${b.wicket ? 'wicket' : ''}`}>
+              <span className="label num">{b.label}</span>
+              <BallMark ball={b} />
+              <p>{b.commentary}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
