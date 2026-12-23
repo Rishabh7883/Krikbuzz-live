@@ -53,13 +53,13 @@ public class PredictionStore {
 
     /** Runs inside the transaction that stores the over's last ball. */
     public void score(String matchId, int game, int innings, int over, int runs) {
-        for (String bucket : Bucket.ALL) {
-            db.sql("""
-                    update predictions set status = 'scored', actual_runs = ?, points = ?
-                    where match_id = ? and game = ? and innings = ? and over_no = ? and bucket = ? and status = 'open'
-                    """)
-                    .params(runs, Bucket.points(bucket, runs), matchId, game, innings, over, bucket).update();
-        }
+        db.sql("""
+                update predictions set status = 'scored', actual_runs = ?,
+                    points = case bucket when '0-5' then ? when '6-10' then ? else ? end
+                where match_id = ? and game = ? and innings = ? and over_no = ? and status = 'open'
+                """)
+                .params(runs, Bucket.points("0-5", runs), Bucket.points("6-10", runs), Bucket.points("11+", runs),
+                        matchId, game, innings, over).update();
     }
 
     /** The innings ended early: guesses for overs that were never bowled score nothing. */

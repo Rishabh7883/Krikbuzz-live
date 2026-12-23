@@ -117,9 +117,8 @@ public class MatchService {
                 Innings in = live.game.innings(ball.innings());
                 ball = commentator.describe(ball, in);
 
-                store.insert(ball);
                 // Slightly less than the tick, so our own next tick is never judged too early.
-                store.advance(ball, in.complete() ? Innings.OVERS : ball.overNo(), live.game.complete(), props.ballIntervalMs() - 200);
+                store.save(ball, in.complete() ? Innings.OVERS : ball.overNo(), live.game.complete(), props.ballIntervalMs() - 200);
                 if (in.betweenOvers() || in.complete()) {
                     predictions.score(matchId, ball.game(), ball.innings(), ball.overNo(), in.overRuns.getLast());
                 }

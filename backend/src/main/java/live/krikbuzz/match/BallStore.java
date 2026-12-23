@@ -37,27 +37,26 @@ class BallStore {
                 .params(matchId, seq).query(BallStore::read).list();
     }
 
-    void insert(Ball b) {
+    /**
+     * Stores the ball and moves the match on in one statement, because every trip to the database delays the fans.
+     *
+     * @param over the latest over closed to predictions: 20 once an innings has ended.
+     */
+    void save(Ball b, int over, boolean finished, long nextBallInMs) {
         db.sql("""
-                insert into balls (match_id, seq, game, innings, over_no, ball_no, striker, non_striker, bowler,
+                with stored as (insert into balls (match_id, seq, game, innings, over_no, ball_no, striker, non_striker, bowler,
                     runs_bat, extra, extra_runs, wicket, dismissed, fielder, length, zone, commentary, commentary_by, bowled_at)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """)
-                .params(b.matchId(), b.seq(), b.game(), b.innings(), b.overNo(), b.ballNo(), b.striker(), b.nonStriker(),
-                        b.bowler(), b.runsBat(), b.extra().name(), b.extraRuns(), b.wicket() == null ? null : b.wicket().name(),
-                        b.dismissed(), b.fielder(), b.length(), b.zone(), b.commentary(), b.commentaryBy(),
-                        Timestamp.from(b.bowledAt()))
-                .update();
-    }
-
-    /** @param over the latest over closed to predictions: 20 once an innings has ended. */
-    void advance(Ball b, int over, boolean finished, long nextBallInMs) {
-        db.sql("""
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?))
                 update matches set last_seq = ?, game = ?, innings = ?, over_started = ?, finished = ?,
                     next_ball_at = now() + ? * interval '1 millisecond'
                 where id = ?
                 """)
-                .params(b.seq(), b.game(), b.innings(), over, finished, nextBallInMs, b.matchId()).update();
+                .params(b.matchId(), b.seq(), b.game(), b.innings(), b.overNo(), b.ballNo(), b.striker(), b.nonStriker(),
+                        b.bowler(), b.runsBat(), b.extra().name(), b.extraRuns(), b.wicket() == null ? null : b.wicket().name(),
+                        b.dismissed(), b.fielder(), b.length(), b.zone(), b.commentary(), b.commentaryBy(),
+                        Timestamp.from(b.bowledAt()),
+                        b.seq(), b.game(), b.innings(), over, finished, nextBallInMs, b.matchId())
+                .update();
     }
 
     void prune(String matchId, int oldestGameKept) {
