@@ -50,10 +50,13 @@ function Player({ at, colour, name, move, className = '', bat }: PlayerProps) {
     <g transform={`translate(${at.x} ${at.y})`}>
       <g className={`player ${className}`} style={{ transform: move ? `translate(${move.x}px, ${move.y}px)` : undefined }}>
         <circle cy="-12" r="26" fill="transparent" />
-        <ellipse cy="1" rx="11" ry="3.5" fill="#1d6b3b" />
+        {/* Two floodlights, so two shadows. */}
+        <path d="M0 0 26 9M0 0-26 9" stroke="#0b3d1f" strokeWidth="7" strokeLinecap="round" opacity=".45" />
+        <ellipse cy="1" rx="11" ry="4" fill="#0f4a27" />
         <g className="figure">
           <path d="M-3.5 0V-9M3.5 0V-9" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
           <path d="M-7-9L-5.5-21h11L7-9z" fill={colour} stroke="#1b181c" strokeWidth="1.2" />
+          <path d="M1.5-9V-21h4L7-9z" fill="#000" opacity=".25" />
           <circle cy="-26" r="5" fill="#b9784c" />
           <path d="M-5.5-27a5.5 5.5 0 0 1 11 0z" fill={colour} stroke="#1b181c" strokeWidth="1" />
           {bat && <path className="bat" d="M8-16 14-1" stroke="#f3d79b" strokeWidth="4.5" strokeLinecap="round" />}
@@ -92,7 +95,7 @@ export const Field = memo(function Field({ balls, batting = 'MUM', bowling = 'CH
   };
 
   return (
-    <svg className={`field ${big ? 'big' : ''}`} viewBox="-80 -84 1360 772" preserveAspectRatio="xMidYMid meet" role="img"
+    <svg className={`field ${big ? 'big' : ''}`} viewBox="-80 -96 1360 816" preserveAspectRatio="xMidYMid meet" role="img"
       aria-label={last ? `The ground. Last ball: ${last.commentary}` : 'The ground, before the first ball'}>
       <Stadium cheer={big ? last?.seq : undefined} mood={kind} />
 
@@ -124,6 +127,7 @@ export const Field = memo(function Field({ balls, batting = 'MUM', bowling = 'CH
 
       {last && (
         <g key={`shot${last.seq}`}>
+          {played && big && <path d={`M${BAT.x} ${BAT.y}L${played.end.x.toFixed(1)} ${played.end.y.toFixed(1)}`} pathLength="1" className="shot cast" />}
           {played && <path d={`M${BAT.x} ${BAT.y}${played.curve}`} pathLength="1" className={`shot ${kind}`} />}
           <circle r="8" className="ball" style={{
             offsetPath: `path("${down}${played?.curve ?? ''}")`,

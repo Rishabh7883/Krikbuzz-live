@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import type { Tone } from '../lib/matchState';
 
-// Everything that does not move with the ball: stands, crowd, boards, turf and pitch. Flat colours only.
+// Everything that does not move with the ball: stands, crowd, boards, turf and pitch. Solid colours only: depth comes from walls, steps and shadows.
 const CX = 600, CY = 300, RX = 560, RY = 262;
 
 const SEATS = ['#ffc72c', '#ff6fb5', '#1fd3c6', '#ff7a59', '#f6f4fb'];
@@ -13,7 +13,8 @@ const ring = (out: number) => ({ cx: CX, cy: CY, rx: RX + out, ry: RY + out * 0.
 function Tower({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`} className="tower">
-      <path d="M0 0V-46" stroke="#b9b2bd" strokeWidth="6" />
+      <path d="M0 0V-46" stroke="#b9b2bd" strokeWidth="8" /><path d="M3 0V-46" stroke="#6f6675" strokeWidth="3" />
+      <path d="M37-80l9 7v34H-28l-9-5h74z" fill="#564c5c" />
       <rect x="-37" y="-80" width="74" height="36" rx="5" fill="#141114" stroke="#b9b2bd" strokeWidth="2" />
       {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <circle key={i} className="lamp" cx={-26 + (i % 4) * 17.3} cy={i < 4 ? -70 : -55} r="5.5" />)}
     </g>
@@ -29,12 +30,20 @@ export const Stadium = memo(function Stadium({ cheer, mood }: { cheer?: number; 
         <clipPath id="oval"><ellipse {...ring(0)} /></clipPath>
       </defs>
 
+      {/* The bowl stands up from the page: a shadow, then an outer wall with pillars, then the seats. */}
+      <ellipse {...ring(92)} cy={CY + 62} fill="#000" opacity=".3" />
+      <ellipse {...ring(82)} cy={CY + 52} fill="#000" opacity=".45" />
       <Tower x={300} y={14} /><Tower x={900} y={14} />
+      <path d={`M${CX - RX - 76} ${CY}v36a${RX + 76} ${RY + 67} 0 0 0 ${2 * (RX + 76)} 0v-36z`} fill="#2c1220" />
+      <path d={`M${CX - RX - 76} ${CY + 18}a${RX + 76} ${RY + 67} 0 0 0 ${2 * (RX + 76)} 0`} fill="none" stroke="#8a4a63" strokeWidth="36" strokeDasharray="7 41" />
+      <path d={`M${CX - RX - 76} ${CY + 36}a${RX + 76} ${RY + 67} 0 0 0 ${2 * (RX + 76)} 0`} fill="none" stroke="#12060d" strokeWidth="5" />
 
       {/* Stands, two tiers with aisles. The crowd is dotted lines: thousands of people in a few shapes. */}
       <ellipse {...ring(76)} fill="#141114" />
       <ellipse {...ring(72)} fill="#5a2a3c" />
-      <ellipse {...ring(48)} fill="#74384e" />
+      {/* The upper tier drops to the lower one in a dark step. */}
+      <ellipse {...ring(50)} cy={CY + 5} fill="#1d0a14" />
+      <ellipse {...ring(46)} cy={CY + 5} fill="#74384e" />
       <g key={`crowd${cheer ?? ''}`} className={cheer ? 'crowd cheer' : 'crowd'}>
         {ROWS.map((out, row) => (
           <g key={out} style={{ animationDelay: `${row * 70}ms` }}>
@@ -45,10 +54,12 @@ export const Stadium = memo(function Stadium({ cheer, mood }: { cheer?: number; 
           </g>
         ))}
       </g>
-      <ellipse {...ring(48)} fill="none" stroke="#141114" strokeWidth="2.5" />
+      <ellipse {...ring(74)} fill="none" stroke="#d98aa9" strokeWidth="3" />
+      <ellipse {...ring(49)} fill="none" stroke="#a85c78" strokeWidth="3" />
       <ellipse {...ring(51)} fill="none" stroke="#141114" strokeWidth="50" strokeDasharray="5 168" />
 
-      {/* Advertising boards, then the outfield. */}
+      {/* Advertising boards, standing up, then the outfield. */}
+      <ellipse {...ring(15)} cy={CY + 7} fill="none" stroke="#0a0307" strokeWidth="15" />
       <ellipse {...ring(15)} fill="#1c7a41" stroke="#141114" strokeWidth="14" />
       <ellipse {...ring(15)} fill="none" stroke="#ffc72c" strokeWidth="9" strokeDasharray="78 234" />
       <ellipse {...ring(15)} fill="none" stroke="#f6f4fb" strokeWidth="9" strokeDasharray="78 234" strokeDashoffset="-78" />
@@ -58,12 +69,18 @@ export const Stadium = memo(function Stadium({ cheer, mood }: { cheer?: number; 
         <rect width="1200" height="600" fill="#35a95d" />
         <rect width="1200" height="600" fill="url(#mown)" />
         <rect width="1200" height="600" fill="url(#crossmown)" />
+        {/* The far stand and boards throw shade on the grass. */}
+        <ellipse {...ring(6)} cy={CY + 22} fill="none" stroke="#0b3d1f" strokeWidth="46" opacity=".38" />
+        <ellipse {...ring(6)} cy={CY + 10} fill="none" stroke="#0b3d1f" strokeWidth="24" opacity=".45" />
+        {/* Light falling from the two towers. */}
+        <path d="M290 0 40 600h620zM910 0l250 600H540z" fill="#fff6d2" opacity=".075" />
       </g>
       <rect x="548" y="22" width="104" height="17" rx="3" fill="#f6f4fb" stroke="#141114" strokeWidth="2" />
       <rect x="548" y="562" width="104" height="17" rx="3" fill="#f6f4fb" stroke="#141114" strokeWidth="2" />
 
       {/* The rope: padded cushions with a sponsor's colour in every other gap. */}
       <g key={`rope${cheer ?? ''}`} className={cheer && mood !== 'wicket' ? 'rope struck' : 'rope'}>
+        <ellipse {...ring(-3)} cy={CY + 5} fill="none" stroke="#0b3d1f" strokeWidth="7" opacity=".6" />
         <ellipse {...ring(-3)} fill="none" stroke="#fff" strokeWidth="6" />
         <ellipse {...ring(-3)} fill="none" stroke="#ff5c4d" strokeWidth="6" strokeDasharray="16 32" />
       </g>
@@ -75,6 +92,7 @@ export const Stadium = memo(function Stadium({ cheer, mood }: { cheer?: number; 
       {/* The square: old strips either side of today's pitch. */}
       <path d="M500 222h200l16 160H484z" fill="#3fb868" />
       <path d="M524 226h22l-6 152h-26zM654 226h22l10 152h-26z" fill="#8fbf6a" />
+      <path d="M572 384h56v7h-56z" fill="#7d6233" /><path d="M620 222l8 162v7l9-3-9-160z" fill="#0b3d1f" opacity=".45" />
       <path d="M580 222h40l8 162h-56z" fill="#b9975a" />
       <path d="M584 226h32l7 154h-46z" fill="#e3c98d" />
       <g fill="#c9a968"><ellipse cx="592" cy="258" rx="6" ry="4" /><ellipse cx="609" cy="262" rx="5" ry="3" /><ellipse cx="590" cy="338" rx="7" ry="4" /><ellipse cx="611" cy="342" rx="6" ry="4" /><ellipse cx="601" cy="290" rx="8" ry="4" /></g>

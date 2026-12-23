@@ -11,11 +11,13 @@ import { Backdrop } from './components/Backdrop';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { startMotion } from './lib/motion';
+import { startTilt } from './lib/tilt';
 import { SessionProvider } from './lib/session';
 import { MatchList } from './MatchList';
 import { MatchPage } from './MatchPage';
 
 startMotion();
+startTilt();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

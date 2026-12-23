@@ -7,6 +7,8 @@ export function Backdrop() {
   return (
     <svg className="backdrop" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="1600" height="1000" fill="#160a19" />
+      {/* Terraces: each step has a dark riser under its lit edge. */}
+      {[360, 600, 840, 1080].map((r) => <circle key={`riser${r}`} cx="800" cy="142" r={r} fill="none" stroke="#0c040e" strokeWidth="104" />)}
       {[360, 600, 840, 1080].map((r) => <circle key={r} cx="800" cy="120" r={r} fill="none" stroke="#200f24" strokeWidth="104" />)}
       {block(480, '#4a1f4c', 20, 34)}
       {block(720, '#5c2350', 8, 26)}
