@@ -32,7 +32,7 @@ export function Scorecard({ match, cards, summaries }: { match: Match; cards: In
         <div><dt>4s / 6s</dt><dd>{total('fours')} / {total('sixes')}</dd></div>
         <div><dt>Extras</dt><dd>{card.extras}</dd></div>
       </dl>
-      <div className="scroll" tabIndex={0} aria-label="Scorecard tables">
+      <div className="tables">
         {summary && (
           <div className="summary">
             <h3>{summary.headline}</h3>

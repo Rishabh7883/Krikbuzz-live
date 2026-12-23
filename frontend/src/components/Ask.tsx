@@ -29,7 +29,7 @@ export function Ask({ matchId, online }: { matchId: string; online: boolean }) {
     if (!question.trim() || busy) return;
     const id = Date.now();
     const update = (part: Partial<Exchange>) => setLog((l) => l.map((x) => (x.id === id ? { ...x, ...part } : x)));
-    setLog((l) => [...l.slice(-9), { id, question }]);
+    setLog((l) => [...l.slice(-3), { id, question }]);
     setText('');
     try {
       const reply = await authed<Answer>(`/api/matches/${matchId}/ask`, { question });

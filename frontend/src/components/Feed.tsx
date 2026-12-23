@@ -4,11 +4,13 @@ import type { Ball } from '../lib/types';
 import { CardHead } from './CardHead';
 import { BallMark } from './OverStrip';
 
+const PAGE = 8;
 const surname = (name: string) => name.split(' ').at(-1);
 const legal = (b: Ball) => b.extra !== 'wide' && b.extra !== 'no_ball';
 
 export function Feed({ balls }: { balls: Ball[] }) {
   const [filter, setFilter] = useState<'all' | 'big'>('all');
+  const [shown, setShown] = useState(PAGE);
   const newestFirst = balls.toReversed().filter((b) => filter === 'all' || b.wicket || b.runsBat >= 4);
   const last = balls.at(-1);
   return (
@@ -22,8 +24,8 @@ export function Feed({ balls }: { balls: Ball[] }) {
       {newestFirst.length === 0 && (
         <p className="empty">{balls.length ? 'No boundaries or wickets in the recent overs.' : 'The first ball will appear here.'}</p>
       )}
-      <ol className="scroll" tabIndex={0} aria-label="Deliveries, newest first">
-        {newestFirst.map((b) => (
+      <ol aria-label="Deliveries, newest first">
+        {newestFirst.slice(0, shown).map((b) => (
           <li key={b.seq}>
             {filter === 'all' && (b.score.inningsComplete || (b.ball === 6 && legal(b))) && (
               <p className="over-end">
@@ -44,6 +46,7 @@ export function Feed({ balls }: { balls: Ball[] }) {
           </li>
         ))}
       </ol>
+      {newestFirst.length > shown && <button className="button more" onClick={() => setShown(shown + PAGE)}>Show older balls</button>}
     </section>
   );
 }

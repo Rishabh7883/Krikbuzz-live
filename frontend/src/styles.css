@@ -83,6 +83,10 @@ abbr { text-decoration: none; }
 @media (hover: hover) { .glass:hover .card-icon { rotate: -10deg; scale: 1.1; } }
 .badge { display: inline-block; padding: .05rem .5rem; border-radius: 6px; background: var(--sun); color: var(--ink-deep); font-size: .82rem; font-weight: 600; white-space: nowrap; }
 
+/* The long panels are nearly solid, so they skip the live blur, which is slow to redraw on every scrolled frame. */
+.panel.glass { background: var(--fill); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (hover: hover) { [data-scrolling] .match, [data-scrolling] .list { pointer-events: none; } }
+
 /* ---- raised and sunken ---- */
 .card-head, .score-top { box-shadow: inset 0 -5px 0 rgb(0 0 0 / .22), 0 5px 8px rgb(0 0 0 / .35); }
 .card-icon { box-shadow: inset 0 2px 0 rgb(255 255 255 / .75), inset 0 -3px 0 rgb(110 50 0 / .28), 0 4px 0 #a4521a, 0 8px 10px rgb(0 0 0 / .5); }
@@ -356,9 +360,11 @@ a.match-card:hover .go { translate: 4px 0; }
 .col-side { display: grid; gap: 1.6rem 1.2rem; }
 .panel { display: flex; flex-direction: column; padding: 0 1.1rem 1.1rem; min-width: 0; }
 .panel > .card-head { margin: 0 -1.1rem .9rem; }
-.scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .3) transparent; position: relative; }
-.feed, .scorecard { height: 860px; }
-.feed .scroll, .scorecard .scroll { flex: 1; min-height: 0; }
+/* The page is the only thing that scrolls. Phones are the exception: there Chat and Ask fill one screen. */
+.panels { overflow-anchor: none; } /* a new ball must not nudge the page */
+.more { width: 100%; margin-top: .4rem; }
+.chat .more { margin: 0 0 .8rem; }
+.scroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .3) transparent; position: relative; }
 .empty { padding: 1rem 0; color: var(--chalk-dim); }
 .switch { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: rgb(10 9 8 / .7); }
 .switch button { min-height: 36px; padding: .1rem .75rem; border: 0; border-radius: 8px; background: none; font-size: .95rem; transition: background .2s, color .2s; }
@@ -389,7 +395,7 @@ a.match-card:hover .go { translate: 4px 0; }
 .facts dt { font-size: .88rem; color: var(--chalk-dim); white-space: nowrap; }
 .facts dd { margin: 0; font: 700 1.4rem/1.15 var(--board); white-space: nowrap; }
 .facts div:first-child dd { color: var(--sun); }
-.scorecard .scroll > h3 { margin: 1rem 0 .5rem; font-size: 1.2rem; }
+.tables > h3 { margin: 1rem 0 .5rem; font-size: 1.2rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
 .chips li { padding: .2rem .7rem; border-radius: 9px; background: rgb(10 9 8 / .5); font-size: .95rem; }
 .chips b { color: var(--sun); }
@@ -420,7 +426,7 @@ tbody th { transition: translate .25s var(--settle); }
 
 .compose { display: flex; gap: .5rem; margin-top: .7rem; }
 .compose .button { flex: none; }
-.chat .scroll { height: 230px; }
+.chat .scroll { min-height: 230px; }
 .chat li:not(.empty) { display: flex; gap: .6rem; align-items: end; margin-bottom: .65rem; animation: land .35s var(--settle); }
 .avatar { box-shadow: inset 2px 3px 0 rgb(255 255 255 / .6), inset -3px -3px 0 rgb(110 50 0 / .25), 0 4px 6px rgb(0 0 0 / .5); display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--tint); color: var(--ink-deep); font: 700 1.15rem/1 var(--board); transition: rotate .4s var(--spring); }
 .chat li:hover .avatar { rotate: -14deg; }
@@ -430,7 +436,7 @@ tbody th { transition: translate .25s var(--settle); }
 .chat li.me { flex-direction: row-reverse; }
 .chat li.me .bubble { border-radius: 14px 14px 4px 14px; background: var(--tint); color: var(--ink-deep); }
 .chat li.me .author, .chat li.me .author b { color: inherit; }
-.ask .scroll { height: 200px; }
+.ask .scroll { min-height: 200px; }
 .ideas { display: grid; gap: .5rem; padding: 3px 0; }
 .ideas .button { display: flex; justify-content: space-between; align-items: center; min-height: 48px; text-align: left; font-size: 1.05rem; background: rgb(10 9 8 / .5); }
 .ideas .button span { transition: translate .25s var(--spring); }
@@ -505,11 +511,9 @@ tbody th { transition: translate .25s var(--settle); }
   .over-name { flex: 1; }
   .over-strip ol { order: 1; flex: 1 0 100%; }
   .panels, .col-side { display: block; }
-  .panel, .feed, .scorecard { height: auto; }
   .panel, .predict { animation: arrive .25s var(--settle); } /* no wait after tapping a tab */
-  .feed .scroll, .scorecard .scroll { overflow: visible; }
   /* Chat and Ask fold the ground away, so their text box stays above the tabs. */
-  .chat .scroll, .ask .scroll { height: calc(100dvh - 582px); min-height: 150px; }
+  .chat .scroll, .ask .scroll { height: calc(100dvh - 582px); min-height: 150px; overflow-y: auto; }
   [data-tab='chat'] .field, [data-tab='ask'] .field, [data-tab='chat'] .over-strip, [data-tab='ask'] .over-strip { display: none; }
   .hero { margin-bottom: 1rem; }
   .feed, .scorecard, .predict, .graph, .leaderboard, .chat, .ask { display: none; }

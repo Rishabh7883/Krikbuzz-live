@@ -1,5 +1,7 @@
-// Cards lean towards the pointer, as if they were solid. One listener serves every card.
-const LEANS = '.scoreboard, .predict, .over-strip, .graph, .panel, a.match-card';
+// Small cards lean towards the pointer, as if they were solid. The long reading panels stay still, and so
+// does everything while the page scrolls: cards sliding under a resting pointer must not react to it.
+const LEANS = '.scoreboard, .predict, .over-strip, .graph, a.match-card';
+const SETTLE_MS = 140;
 
 export function startTilt() {
   if (!matchMedia('(hover: hover)').matches) return;
@@ -27,4 +29,13 @@ export function startTilt() {
     });
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', rest);
+
+  let settled = 0;
+  addEventListener('scroll', () => {
+    cancelAnimationFrame(frame);
+    rest();
+    document.documentElement.dataset.scrolling = '';
+    clearTimeout(settled);
+    settled = window.setTimeout(() => { delete document.documentElement.dataset.scrolling; }, SETTLE_MS);
+  }, { passive: true });
 }
