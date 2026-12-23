@@ -4,7 +4,7 @@ import type { Tone } from '../lib/matchState';
 // Everything that does not move with the ball: stands, crowd, boards, turf and pitch. Solid colours only: depth comes from walls, steps and shadows.
 const CX = 600, CY = 300, RX = 560, RY = 262;
 
-const SEATS = ['#ffc72c', '#ff6fb5', '#1fd3c6', '#ff7a59', '#f6f4fb'];
+const SEATS = ['#ffc72c', '#38a0ff', '#1fd3c6', '#ff7a59', '#f6f4fb'];
 /** Rows of spectators: how far outside the rope they sit. */
 const ROWS = [30, 42, 54, 66];
 
@@ -13,9 +13,9 @@ const ring = (out: number) => ({ cx: CX, cy: CY, rx: RX + out, ry: RY + out * 0.
 function Tower({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`} className="tower">
-      <path d="M0 0V-46" stroke="#b9b2bd" strokeWidth="8" /><path d="M3 0V-46" stroke="#6f6675" strokeWidth="3" />
-      <path d="M37-80l9 7v34H-28l-9-5h74z" fill="#564c5c" />
-      <rect x="-37" y="-80" width="74" height="36" rx="5" fill="#141114" stroke="#b9b2bd" strokeWidth="2" />
+      <path d="M0 0V-46" stroke="#bdb6ae" strokeWidth="8" /><path d="M3 0V-46" stroke="#6f675f" strokeWidth="3" />
+      <path d="M37-80l9 7v34H-28l-9-5h74z" fill="#544c45" />
+      <rect x="-37" y="-80" width="74" height="36" rx="5" fill="#141114" stroke="#bdb6ae" strokeWidth="2" />
       {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <circle key={i} className="lamp" cx={-26 + (i % 4) * 17.3} cy={i < 4 ? -70 : -55} r="5.5" />)}
     </g>
   );
@@ -34,16 +34,16 @@ export const Stadium = memo(function Stadium({ cheer, mood }: { cheer?: number; 
       <ellipse {...ring(92)} cy={CY + 62} fill="#000" opacity=".3" />
       <ellipse {...ring(82)} cy={CY + 52} fill="#000" opacity=".45" />
       <Tower x={300} y={14} /><Tower x={900} y={14} />
-      <path d={`M${CX - RX - 76} ${CY}v36a${RX + 76} ${RY + 67} 0 0 0 ${2 * (RX + 76)} 0v-36z`} fill="#2c1220" />
-      <path d={`M${CX - RX - 76} ${CY + 18}a${RX + 76} ${RY + 67} 0 0 0 ${2 * (RX + 76)} 0`} fill="none" stroke="#8a4a63" strokeWidth="36" strokeDasharray="7 41" />
-      <path d={`M${CX - RX - 76} ${CY + 36}a${RX + 76} ${RY + 67} 0 0 0 ${2 * (RX + 76)} 0`} fill="none" stroke="#12060d" strokeWidth="5" />
+      <path d={`M${CX - RX - 76} ${CY}v36a${RX + 76} ${RY + 67} 0 0 0 ${2 * (RX + 76)} 0v-36z`} fill="#26201c" />
+      <path d={`M${CX - RX - 76} ${CY + 18}a${RX + 76} ${RY + 67} 0 0 0 ${2 * (RX + 76)} 0`} fill="none" stroke="#7a6552" strokeWidth="36" strokeDasharray="7 41" />
+      <path d={`M${CX - RX - 76} ${CY + 36}a${RX + 76} ${RY + 67} 0 0 0 ${2 * (RX + 76)} 0`} fill="none" stroke="#0c0a08" strokeWidth="5" />
 
       {/* Stands, two tiers with aisles. The crowd is dotted lines: thousands of people in a few shapes. */}
       <ellipse {...ring(76)} fill="#141114" />
-      <ellipse {...ring(72)} fill="#5a2a3c" />
+      <ellipse {...ring(72)} fill="#3d352f" />
       {/* The upper tier drops to the lower one in a dark step. */}
-      <ellipse {...ring(50)} cy={CY + 5} fill="#1d0a14" />
-      <ellipse {...ring(46)} cy={CY + 5} fill="#74384e" />
+      <ellipse {...ring(50)} cy={CY + 5} fill="#15110e" />
+      <ellipse {...ring(46)} cy={CY + 5} fill="#51463d" />
       <g key={`crowd${cheer ?? ''}`} className={cheer ? 'crowd cheer' : 'crowd'}>
         {ROWS.map((out, row) => (
           <g key={out} style={{ animationDelay: `${row * 70}ms` }}>
@@ -54,12 +54,12 @@ export const Stadium = memo(function Stadium({ cheer, mood }: { cheer?: number; 
           </g>
         ))}
       </g>
-      <ellipse {...ring(74)} fill="none" stroke="#d98aa9" strokeWidth="3" />
-      <ellipse {...ring(49)} fill="none" stroke="#a85c78" strokeWidth="3" />
+      <ellipse {...ring(74)} fill="none" stroke="#e8b98c" strokeWidth="3" />
+      <ellipse {...ring(49)} fill="none" stroke="#a88a6c" strokeWidth="3" />
       <ellipse {...ring(51)} fill="none" stroke="#141114" strokeWidth="50" strokeDasharray="5 168" />
 
       {/* Advertising boards, standing up, then the outfield. */}
-      <ellipse {...ring(15)} cy={CY + 7} fill="none" stroke="#0a0307" strokeWidth="15" />
+      <ellipse {...ring(15)} cy={CY + 7} fill="none" stroke="#080605" strokeWidth="15" />
       <ellipse {...ring(15)} fill="#1c7a41" stroke="#141114" strokeWidth="14" />
       <ellipse {...ring(15)} fill="none" stroke="#ffc72c" strokeWidth="9" strokeDasharray="78 234" />
       <ellipse {...ring(15)} fill="none" stroke="#f6f4fb" strokeWidth="9" strokeDasharray="78 234" strokeDashoffset="-78" />

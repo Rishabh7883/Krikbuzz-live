@@ -9,6 +9,7 @@ import { LinkStatus } from './components/LinkStatus';
 import { MatchControl } from './components/MatchControl';
 import { OverStrip } from './components/OverStrip';
 import { Predict } from './components/Predict';
+import { RunsGraph } from './components/RunsGraph';
 import { Scoreboard } from './components/Scoreboard';
 import { Scorecard } from './components/Scorecard';
 import { teamColour } from './lib/teams';
@@ -69,9 +70,10 @@ export function MatchPage() {
         ) : (
           <Scoreboard match={match} cards={cards} />
         )}
+        <OverStrip balls={balls} />
+        {match.status !== 'upcoming' && <RunsGraph score={match.score} card={cards[match.score.innings - 1]} />}
         <Predict state={state} overResult={overResult} online={online} />
       </div>
-      <OverStrip balls={balls} />
       {/* One polite announcement per over, not per ball: a ball every 2.5 seconds would never stop talking. */}
       <p className="sr-only" aria-live="polite">
         {overResult && last && `End of over ${overResult.over}: ${last.score.batting} ${last.score.runs} for ${last.score.wickets}`}

@@ -1,5 +1,5 @@
 // Cards lean towards the pointer, as if they were solid. One listener serves every card.
-const LEANS = '.scoreboard, .predict, .over-strip, .panel, a.match-card';
+const LEANS = '.scoreboard, .predict, .over-strip, .graph, .panel, a.match-card';
 
 export function startTilt() {
   if (!matchMedia('(hover: hover)').matches) return;
