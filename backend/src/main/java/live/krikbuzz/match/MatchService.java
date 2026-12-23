@@ -31,6 +31,8 @@ public class MatchService {
         final ReentrantLock lock = new ReentrantLock();
         Game game;
         long lastSeq;
+        /** Memory may be ahead of the database, so the next catch-up rebuilds the game from stored balls. */
+        boolean stale;
 
         Live(BallStore.MatchInfo info) {
             this.info = info;
@@ -133,8 +135,13 @@ public class MatchService {
                 summarise = () -> summaries.write(matchId, game, card, facts, hub.viewers(matchId) > 0);
             }
         } catch (RuntimeException e) {
-            // Memory may be ahead of a rolled-back transaction: rebuild it from what was really stored.
-            live.reset();
+            live.stale = true;
+            try {
+                catchUp(matchId);
+            } catch (RuntimeException unreachable) {
+                // The database is still failing. Fans keep the last score, and the next ball tries again.
+                e.addSuppressed(unreachable);
+            }
             throw e;
         } finally {
             live.lock.unlock();
@@ -158,7 +165,13 @@ public class MatchService {
         Live live = matches.get(matchId);
         live.lock.lock();
         try {
-            for (Ball ball : store.after(matchId, live.lastSeq)) {
+            // Read before resetting: if the database fails here, the score on show stays as it was.
+            var balls = store.after(matchId, live.stale ? 0 : live.lastSeq);
+            if (live.stale) {
+                live.reset();
+                live.stale = false;
+            }
+            for (Ball ball : balls) {
                 live.apply(ball);
                 var message = BallMessage.of(ball, live.game);
                 hub.ball(matchId, message.seq(), message.game(), json.writeValueAsString(message));

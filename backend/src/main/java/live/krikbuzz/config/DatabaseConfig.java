@@ -33,8 +33,11 @@ class DatabaseConfig {
             String rest = url.strip().replaceFirst("^postgres(ql)?://", "");
             int at = rest.lastIndexOf('@');
             if (at < 0) throw new IllegalStateException("DATABASE_URL must look like postgresql://user:password@host:5432/postgres");
+            // Supabase's port 6543 hands each transaction a different connection, which loses the search_path set
+            // above. The same host on port 5432 keeps one connection per client.
+            String server = rest.substring(at + 1).replaceFirst("(pooler\\.supabase\\.com):6543", "$1:5432");
             String[] login = rest.substring(0, at).split(":", 2);
-            return new Login("jdbc:postgresql://" + rest.substring(at + 1), decode(login[0]), login.length > 1 ? decode(login[1]) : "");
+            return new Login("jdbc:postgresql://" + server, decode(login[0]), login.length > 1 ? decode(login[1]) : "");
         }
     }
 

@@ -270,4 +270,35 @@ class ApiTest {
         long bowled = get(a, "/api/matches/demo").json.path("match").path("lastSeq").asLong() - before;
         assertThat(bowled).isBetween(2L, 4L); // two instances, but still one ball every 2.5 seconds
     }
+
+    /** With "balls" away nothing can be read or stored; with "predictions" away the over's last ball rolls back. */
+    @Test
+    void aDatabaseFailureNeverBlanksOrChangesTheScore() throws Exception {
+        bowl(a, 1);
+        for (String table : List.of("balls", "predictions")) {
+            int failed = 0;
+            sql("alter table krikbuzz." + table + " rename to away");
+            try {
+                for (int i = 0; i < 8 && failed == 0; i++) {
+                    var before = get(a, MATCH).json.path("match");
+                    if (post(a, MATCH + "/simulate", admin, "{\"balls\":1,\"outcome\":\"1\"}").status == 200) continue;
+                    failed++;
+                    var after = get(a, MATCH).json.path("match");
+                    assertThat(after.path("score")).as(table).isEqualTo(before.path("score"));
+                    assertThat(after.path("lastSeq")).as(table).isEqualTo(before.path("lastSeq"));
+                }
+            } finally {
+                sql("alter table krikbuzz.away rename to " + table);
+            }
+            assertThat(failed).as(table).isEqualTo(1);
+            long last = get(a, MATCH).json.path("match").path("lastSeq").asLong();
+            assertThat(bowl(a, 1).getFirst().path("seq").asLong()).as(table).isEqualTo(last + 1);
+        }
+    }
+
+    private static void sql(String statement) throws Exception {
+        try (var c = postgres.getPostgresDatabase().getConnection(); var st = c.createStatement()) {
+            st.execute(statement);
+        }
+    }
 }
