@@ -2,10 +2,12 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { messageOf } from '../lib/api';
 import { useSession } from '../lib/session';
 import { canListen, listen, speak } from '../lib/speech';
+import { CardHead } from './CardHead';
 
 interface Answer { answer: string; source: 'scorebook' | 'ai' | 'refused'; facts: string[] }
 interface Exchange { id: number; question: string; reply?: Answer; error?: string }
 
+const SOURCE = { scorebook: 'From the scorebook', ai: 'AI, checked against the scorebook', refused: 'Not in the scorebook' };
 const IDEAS = ['Who is the top scorer?', 'Who is the best bowler?', 'Which over went for the most runs?'];
 
 export function Ask({ matchId, online }: { matchId: string; online: boolean }) {
@@ -51,12 +53,11 @@ export function Ask({ matchId, online }: { matchId: string; online: boolean }) {
 
   return (
     <section className="panel glass ask" aria-labelledby="ask-title">
-      <div className="panel-head"><h2 id="ask-title">Ask the match</h2></div>
+      <CardHead icon="ask" id="ask-title" title="Ask the match" note="Answers come only from this scorebook" />
       <div className="scroll" aria-live="polite">
         {log.length === 0 && (
           <div className="ideas">
-            <p className="muted">Answers come only from this match's scorebook.</p>
-            {IDEAS.map((q) => <button key={q} className="button quiet" disabled={!online} onClick={() => ask(q)}>{q}</button>)}
+            {IDEAS.map((q) => <button key={q} className="button quiet" disabled={!online} onClick={() => ask(q)}>{q}<span aria-hidden="true">→</span></button>)}
           </div>
         )}
         {log.map((x) => (
@@ -65,6 +66,7 @@ export function Ask({ matchId, online }: { matchId: string; online: boolean }) {
             {x.error ? <p className="error">{x.error}</p> : !x.reply ? <p className="muted">Checking the scorebook…</p> : (
               <div className={`answer ${x.reply.source}`}>
                 <p>{x.reply.answer}</p>
+                <span className="badge">{SOURCE[x.reply.source]}</span>
                 {x.reply.facts.length > 0 && (
                   <details><summary>What this is based on</summary><ul>{x.reply.facts.map((f) => <li key={f}>{f}</li>)}</ul></details>
                 )}

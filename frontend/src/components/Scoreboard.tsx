@@ -28,6 +28,7 @@ export function Scoreboard({ match, cards }: { match: Match; cards: InningsCard[
   return (
     <section className="scoreboard glass" aria-label="Scoreboard">
       <div className="score-top">
+        <span className="team-badge" aria-hidden="true">{team.code}</span>
         <h1>{team.name}</h1>
         {first && <p className="muted small">{first.batting} {first.runs}/{first.wickets} ({first.overs})</p>}
       </div>
@@ -44,16 +45,19 @@ export function Scoreboard({ match, cards }: { match: Match; cards: InningsCard[
       </dl>
       {!s.inningsComplete && (
         <ul className="middle">
+          <li className="columns" aria-hidden="true"><span>Batting</span><span>R</span><span>B</span><span>4s</span><span>6s</span></li>
           {[s.striker, s.nonStriker].map((name) => {
             const b = card?.batters.find((x) => x.name === name);
             return (
-              <li key={name}>
+              <li key={name} className={name === s.striker ? 'striker' : ''}>
                 <span>{name}{name === s.striker && <span className="on-strike" title="On strike"><span className="sr-only"> (on strike)</span></span>}</span>
-                <span className="num"><b>{b?.runs ?? 0}</b> ({b?.balls ?? 0})</span>
+                {([['runs', b?.runs], ['balls', b?.balls], ['fours', b?.fours], ['sixes', b?.sixes]] as const).map(([what, n]) => (
+                  <span key={what} className="num">{n ?? 0}<span className="sr-only"> {what}</span></span>
+                ))}
               </li>
             );
           })}
-          {bowler && <li className="bowling"><span>{bowler.name}</span><span className="num"><b>{bowler.wickets}/{bowler.runs}</b> ({bowler.overs})</span></li>}
+          {bowler && <li className="bowling"><span><small>Bowling</small>{bowler.name}</span><span className="num"><b>{bowler.wickets}/{bowler.runs}</b> in {bowler.overs}</span></li>}
         </ul>
       )}
     </section>

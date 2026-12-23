@@ -4,6 +4,7 @@ import { ballsUntilLock, type MatchState } from '../lib/matchState';
 import { useSession } from '../lib/session';
 import type { Bucket, Prediction } from '../lib/types';
 import type { OverResult } from '../lib/useMatch';
+import { CardHead } from './CardHead';
 
 const BUCKETS: { value: Bucket; name: string }[] = [
   { value: '0-5', name: 'Quiet' }, { value: '6-10', name: 'Steady' }, { value: '11+', name: 'Big' },
@@ -47,19 +48,19 @@ export function Predict({ state, overResult, online }: { state: MatchState; over
 
   return (
     <section className="predict glass" aria-labelledby="predict-title">
-      <h2 id="predict-title">How many runs in over {openOver.over}?</h2>
-      <p className="muted">
+      <CardHead icon="target" id="predict-title" title={`Runs in over ${openOver.over}?`} note={<>
         {openOver.game !== game ? 'Opening over of the next match. ' : openOver.innings !== state.match.score.innings ? 'First over of the chase. ' : ''}
         {left > 0 ? `Locks in ${left} ball${left === 1 ? '' : 's'}.` : 'Locks when the over starts.'}
-      </p>
+      </>} />
+      <div className="countdown" aria-hidden="true">{[6, 5, 4, 3, 2, 1].map((n) => <span key={n} className={n <= left ? 'left' : ''} />)}</div>
       <div className="buckets" role="group" aria-label="Runs">
         {BUCKETS.map((b) => (
           <button key={b.value} aria-pressed={current?.bucket === b.value} disabled={!online || !!current || !!sending} onClick={() => predict(b.value)}>
-            <b>{b.value}</b><span>{sending === b.value ? 'Saving…' : current?.bucket === b.value ? 'Your pick' : b.name}</span>
+            <b>{b.value}</b><span className="unit">runs</span><span>{sending === b.value ? 'Saving…' : current?.bucket === b.value ? 'Your pick' : b.name}</span>
           </button>
         ))}
       </div>
-      <p className="muted small">10 points for the right one, 3 for the one next to it.</p>
+      <p className="points-rule"><span><b>10</b> points if right</span><span><b>3</b> if next to it</span></p>
       <p role="alert" className="error">{error}</p>
       <div aria-live="polite">
         {scored && (

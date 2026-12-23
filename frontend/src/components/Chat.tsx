@@ -2,6 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { messageOf } from '../lib/api';
 import { useSession } from '../lib/session';
 import type { ChatMessage } from '../lib/types';
+import { CardHead } from './CardHead';
+
+const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 export function Chat({ matchId, messages, online }: { matchId: string; messages: ChatMessage[]; online: boolean }) {
   const { user, authed, openDialog } = useSession();
@@ -35,7 +38,7 @@ export function Chat({ matchId, messages, online }: { matchId: string; messages:
 
   return (
     <section className="panel glass chat" aria-labelledby="chat-title">
-      <div className="panel-head"><h2 id="chat-title">Fan chat</h2></div>
+      <CardHead icon="chat" id="chat-title" title="Fan chat" note="Abusive messages are blocked" />
       <ol ref={list} className="scroll" tabIndex={0} role="log" aria-label="Messages"
         onScroll={(e) => {
           const el = e.currentTarget;
@@ -44,8 +47,11 @@ export function Chat({ matchId, messages, online }: { matchId: string; messages:
         {messages.length === 0 && <li className="empty">No messages yet. Say something about that last ball.</li>}
         {messages.map((m) => (
           <li key={m.id} className={m.userId === user?.id ? 'me' : ''}>
-            <span className="author">{m.userId === user?.id ? 'You' : m.name}</span>
-            <p>{m.text}</p>
+            <span className="avatar" aria-hidden="true">{m.name.slice(0, 1).toUpperCase()}</span>
+            <div className="bubble">
+              <p className="author"><b>{m.userId === user?.id ? 'You' : m.name}</b> <time dateTime={m.createdAt}>{clock(m.createdAt)}</time></p>
+              <p>{m.text}</p>
+            </div>
           </li>
         ))}
       </ol>

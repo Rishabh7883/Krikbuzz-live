@@ -1,21 +1,24 @@
 import { useState } from 'react';
+import { tone } from '../lib/matchState';
 import type { Ball } from '../lib/types';
+import { CardHead } from './CardHead';
 import { BallMark } from './OverStrip';
 
+const surname = (name: string) => name.split(' ').at(-1);
 const legal = (b: Ball) => b.extra !== 'wide' && b.extra !== 'no_ball';
 
 export function Feed({ balls }: { balls: Ball[] }) {
   const [filter, setFilter] = useState<'all' | 'big'>('all');
   const newestFirst = balls.toReversed().filter((b) => filter === 'all' || b.wicket || b.runsBat >= 4);
+  const last = balls.at(-1);
   return (
     <section className="panel glass feed" aria-labelledby="feed-title">
-      <div className="panel-head">
-        <h2 id="feed-title">Ball by ball</h2>
+      <CardHead icon="ball" id="feed-title" title="Ball by ball" note={last && `${surname(last.bowler)} to ${surname(last.striker)}`}>
         <div className="switch" role="group" aria-label="Filter the feed">
           <button aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
-          <button aria-pressed={filter === 'big'} onClick={() => setFilter('big')}>Boundaries and wickets</button>
+          <button aria-pressed={filter === 'big'} onClick={() => setFilter('big')}>Highlights</button>
         </div>
-      </div>
+      </CardHead>
       {newestFirst.length === 0 && (
         <p className="empty">{balls.length ? 'No boundaries or wickets in the recent overs.' : 'The first ball will appear here.'}</p>
       )}
@@ -29,10 +32,14 @@ export function Feed({ balls }: { balls: Ball[] }) {
                 <span>{b.score.batting} {b.score.runs}/{b.score.wickets}</span>
               </p>
             )}
-            <div className={`delivery ${b.wicket ? 'wicket' : ''}`}>
+            <div className={`delivery ${tone(b)}`}>
               <span className="label num">{b.label}</span>
               <BallMark ball={b} />
-              <p>{b.commentary}</p>
+              <div className="call">
+                <p>{b.commentary}</p>
+                <small>{surname(b.bowler)} to {surname(b.striker)}</small>
+              </div>
+              <span className="after num">{b.score.runs}/{b.score.wickets}</span>
             </div>
           </li>
         ))}
